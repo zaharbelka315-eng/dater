@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Приглашение для Дианы</title>
+  <style>
+    :root {
+      --bg: #131116;
+      --card: #1d1923;
+      --card-2: #26212e;
+      --text: #f7f4f9;
+      --muted: #b5a9be;
+      --accent: #ff5c8a;
+      --accent-soft: rgba(255, 92, 138, 0.16);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 92, 138, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(145, 115, 255, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -24px;
+      color: rgba(255, 92, 138, 0.25);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.9) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 1; }
+      85% { opacity: 0.8; }
+      100% {
+        transform: translateY(-110vh) scale(1.2) rotate(20deg);
+        opacity: 0;
+      }
+    }
+
+    .burst-heart {
+      position: fixed;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 10;
+      animation: burst 1.2s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 490px;
+      background: rgba(29, 25, 35, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    .progress {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, var(--accent), #ff9ebb);
+      transition: width 0.28s ease;
+    }
+
+    .step-label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .invite-note {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .cute-whisper {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #ff9ebb;
+      font-style: italic;
+      min-height: 18px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .option:hover {
+      border-color: rgba(255, 92, 138, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .option.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button.btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    button.btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff7aa2);
+      color: #fff;
+      margin-left: auto;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .summary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child { color: var(--muted); }
+
+    .final-sign {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #ffb3c9;
+    }
+
+    .copied {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: #ff9ebb;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <main class="card">
+    <div class="progress"><div id="bar"></div></div>
+    <div id="stepContent"></div>
+    <div class="nav">
+      <button class="btn btn-secondary" id="prevBtn" type="button">Назад</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">Далее</button>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      guestName: "Диана",
+      defaultDateTime: "Суббота, 19 декабря, 18:00",
+      introText: "Собрал короткий опрос — ответь честно на пару вопросов, а остальное я беру на себя."
+    };
+
+    const state = {
+      step: 0,
+      answer: "Да",
+      confirm: "Да, точно хочу",
+      placeType: "Кофейня (кофе, десерты, уют)",
+      food: "Паста / итальянская кухня",
+      format: "Уютно посидеть и долго поболтать",
+      time: CONFIG.defaultDateTime,
+      extras: ["Десерт на двоих"],
+      note: ""
+    };
+
+    // Плавающие сердечки на фоне
+    const heartsBg = document.getElementById("heartsBg");
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement("span");
+      el.className = "floating-heart";
+      el.textContent = i % 2 === 0 ? "♥" : "♡";
+      el.style.left = `${Math.random() * 100}%`;
+      el.style.fontSize = `${14 + Math.random() * 18}px`;
+      el.style.animationDuration = `${8 + Math.random() * 10}s`;
+      el.style.animationDelay = `${Math.random() * 8}s`;
+      heartsBg.appendChild(el);
+    }
+
+    function launchHearts() {
+      const emojis = ["♥", "💕", "✨", "💖"];
+      for (let i = 0; i < 18; i++) {
+        const h = document.createElement("span");
+        h.className = "burst-heart";
+        h.textContent = emojis[i % emojis.length];
+        h.style.left = "50%";
+        h.style.top = "45%";
+        const angle = (Math.PI * 2 * i) / 18;
+        const dist = 70 + Math.random() * 140;
+        h.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        h.style.setProperty("--dy", `${Math.sin(angle) * dist - 40}px`);
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1250);
+      }
+    }
+
+    function getQuestions() {
+      const isYes = state.answer === "Да";
+      return [
+        {
+          label: "Вопрос 1 из 8",
+          title: `${CONFIG.guestName}, пойдёшь на свидание?`,
+          type: "single",
+          key: "answer",
+          whisper: isYes ? "Обещаю, вечер будет классным ♥" : "Но я всё равно надеюсь, что ты передумаешь",
+          options: ["Да", "Нет"]
+        },
+        {
+          label: "Вопрос 2 из 8",
+          title: isYes ? "Точно хочешь?" : "Точно нет? Передумать ещё можно",
+          type: "single",
+          key: "confirm",
+          whisper: "Просто проверяю, что ты точно со мной :)",
+          options: isYes
+            ? ["Да, точно хочу", "Да, но чуть волнуюсь", "Подумаю ещё секунду"]
+            : ["Всё-таки да, пойдём", "Нет, правда не могу", "Может в другой раз"]
+        },
+        {
+          label: "Вопрос 3 из 8",
+          title: "Куда больше хочется?",
+          type: "single",
+          key: "placeType",
+          whisper: "Главное — не место, а компания.",
+          options: [
+            "Кофейня (кофе, десерты, уют)",
+            "Кафе (полноценный ужин и атмосфера)",
+            "Без разницы — выбери на свой вкус"
+          ]
+        },
+        {
+          label: "Вопрос 4 из 8",
+          title: "Что будем есть?",
+          type: "single",
+          key: "food",
+          whisper: "Десерт в любом случае за мной.",
+          options: [
+            "Паста / итальянская кухня",
+            "Суши / роллы",
+            "Что-нибудь экзотическое (азиатская, индийская и т.д.)",
+            "Бургеры / пицца",
+            "Только кофе и десерты",
+            "Решим на месте"
+          ]
+        },
+        {
+          label: "Вопрос 5 из 8",
+          title: "Какой формат вечера выберем?",
+          type: "single",
+          key: "format",
+          whisper: "Можно даже совместить пару вариантов.",
+          options: [
+            "Уютно посидеть и долго поболтать",
+            "Поужинать в новом месте",
+            "Прогулка по вечернему городу",
+            "Кино или настолки",
+            "Домашний вечер (пицца + фильм)",
+            "Свой вариант (напишу в заметке)"
+          ]
+        },
+        {
+          label: "Вопрос 6 из 8",
+          title: "Подходит ли время?",
+          type: "single",
+          key: "time",
+          whisper: "Я подстроюсь, лишь бы тебе было удобно.",
+          options: [
+            CONFIG.defaultDateTime,
+            "19 декабря, чуть позже (19:00)",
+            "19 декабря, пораньше (16:30)",
+            "Перенесём на воскресенье, 20 декабря",
+            "Свой вариант времени"
+          ]
+        },
+        {
+          label: "Вопрос 7 из 8",
+          title: "Что добавить в программу?",
+          type: "multi",
+          key: "extras",
+          whisper: "Можно выбрать хоть всё сразу.",
+          options: [
+            "Десерт на двоих",
+            "Горячий кофе / какао",
+            "Фото на память",
+            "Плейлист в дороге",
+            "Небольшой сюрприз",
+            "Заехать за тобой"
+          ]
+        },
+        {
+          label: "Вопрос 8 из 8",
+          title: "Место или пожелания",
+          type: "text",
+          key: "note",
+          whisper: "Пиши всё, что придёт в голову.",
+          placeholder: "Например: хочу тихий столик, конкретное кафе или свой вариант..."
+        }
+      ];
+    }
+
+    const stepContent = document.getElementById("stepContent");
+    const bar = document.getElementById("bar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function render() {
+      const questions = getQuestions();
+      const total = questions.length;
+      const isSummary = state.step >= total;
+
+      prevBtn.style.visibility = state.step === 0 ? "hidden" : "visible";
+      bar.style.width = `${Math.min(100, ((state.step + 1) / (total + 1)) * 100)}%`;
+
+      if (isSummary) {
+        nextBtn.textContent = "Скопировать ответ";
+        const extrasText = state.extras.length ? state.extras.join(", ") : "без допов";
+        stepContent.innerHTML = `
+          <div class="step-label">Готово ♥</div>
+          <h1>Итоги для ${escapeHtml(CONFIG.guestName)}</h1>
+          <div class="summary">
+            <div class="summary-row"><span>Ответ</span><strong>${escapeHtml(state.answer)}</strong></div>
+            <div class="summary-row"><span>Точно ли</span><strong>${escapeHtml(state.confirm)}</strong></div>
+            <div class="summary-row"><span>Место</span><strong>${escapeHtml(state.placeType)}</strong></div>
+            <div class="summary-row"><span>Еда</span><strong>${escapeHtml(state.food)}</strong></div>
+            <div class="summary-row"><span>Формат</span><strong>${escapeHtml(state.format)}</strong></div>
+            <div class="summary-row"><span>Время</span><strong>${escapeHtml(state.time)}</strong></div>
+            <div class="summary-row"><span>Детали</span><strong>${escapeHtml(extrasText)}</strong></div>
+            <div class="summary-row"><span>Заметка</span><strong>${escapeHtml(state.note || "—")}</strong></div>
+          </div>
+          <div class="final-sign">Считаю минуты до встречи ♥</div>
+          <div class="copied" id="copiedMsg"></div>
+        `;
+        launchHearts();
+        return;
+      }
+
+      const q = questions[state.step];
+      nextBtn.textContent = state.step === total - 1 ? "Завершить" : "Далее";
+
+      let bodyHtml = "";
+      if (q.type === "single") {
+        bodyHtml = `<div class="options">` + q.options.map(opt => {
+          const active = state[q.key] === opt ? "active" : "";
+          return `<button class="option ${active}" type="button" data-val="${escapeAttr(opt)}">${escapeHtml(opt)}</button>`;
+        }).join("") + `</div>`;
+      } else if (q.type === "multi") {
+        bodyHtml = `<div class="options">` + q.options.map(opt => {
+          const active = state[q.key].includes(opt) ? "active" : "";
+          return `<button class="option ${active}" type="button" data-val="${escapeAttr(opt)}">${escapeHtml(opt)}</button>`;
+        }).join("") + `</div>`;
+      } else {
+        bodyHtml = `<textarea rows="4" id="noteInput" placeholder="${escapeAttr(q.placeholder)}">${escapeHtml(state.note)}</textarea>`;
+      }
+
+      const introHtml = state.step === 0 ? `<p class="invite-note">${escapeHtml(CONFIG.introText)}</p>` : "";
+
+      stepContent.innerHTML = `
+        <div class="step-label">${q.label}</div>
+        <h1>${q.title}</h1>
+        ${introHtml}
+        ${bodyHtml}
+        <div class="cute-whisper">${escapeHtml(q.whisper || "")}</div>
+      `;
+
+      stepContent.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.val;
+          if (q.type === "single") {
+            state[q.key] = val;
+            if (q.key === "answer") {
+              state.confirm = val === "Да" ? "Да, точно хочу" : "Всё-таки да, пойдём";
+            }
+            render();
+          } else {
+            const arr = state[q.key];
+            const idx = arr.indexOf(val);
+            if (idx >= 0) arr.splice(idx, 1);
+            else arr.push(val);
+            render();
+          }
+        });
+      });
+
+      const noteInput = document.getElementById("noteInput");
+      if (noteInput) {
+        noteInput.addEventListener("input", e => {
+          state.note = e.target.value;
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.step > 0) {
+        state.step -= 1;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", async () => {
+      const questions = getQuestions();
+      if (state.step < questions.length) {
+        state.step += 1;
+        render();
+        return;
+      }
+
+      const extrasText = state.extras.length ? state.extras.join(", ") : "без допов";
+      const text = [
+        `Ответ от ${CONFIG.guestName}:`,
+        `• Пойдёт на свидание: ${state.answer}`,
+        `• Точно ли хочет: ${state.confirm}`,
+        `• Место: ${state.placeType}`,
+        `• Еда: ${state.food}`,
+        `• Формат: ${state.format}`,
+        `• Время: ${state.time}`,
+        `• Детали: ${extrasText}`,
+        `• Заметка: ${state.note || "—"}`
+      ].join("\n");
+
+      const msg = document.getElementById("copiedMsg");
+      try {
+        await navigator.clipboard.writeText(text);
+        if (msg) msg.textContent = "Скопировано — можно отправлять ♥";
+      } catch {
+        if (msg) msg.textContent = "Не удалось скопировать автоматически, выдели текст вручную.";
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
